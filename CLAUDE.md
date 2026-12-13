@@ -16,9 +16,19 @@ A React calculator app. It currently renders only "Hello World".
 - `pnpm test:run`: run tests once (`pnpm test` for watch mode)
 - `pnpm test:coverage`: tests with V8 coverage
 - `pnpm lint`, `pnpm format`, `pnpm format:check`
-- `pnpm build`: `tsc -b` + Vite build
+- `pnpm build`: generates CSS Module types, then `tsc -b` + Vite build
+- `pnpm typecheck`: CSS Module types + `tsc -b`
+- `pnpm css:types`: regenerate `*.module.d.css.ts` (`pnpm dev` keeps these up to date in watch mode)
 
 Before finishing a task, run: `pnpm lint && pnpm test:run && pnpm build`
+
+## Styling
+
+- Component styles go in CSS Modules: `Component.module.css` next to `Component.tsx`, imported as `import styles from './Component.module.css'`.
+- Use camelCase class names (`.displayValue` → `styles.displayValue`). Vite's `localsConvention: 'camelCaseOnly'` means kebab-case names are exposed only as camelCase.
+- Class names are type-checked: `typed-css-modules` generates `*.module.d.css.ts` files, so `styles.typo` fails `tsc`. These files are generated and gitignored, so never edit or commit them. After adding or renaming a class, run `pnpm css:types` (or keep `pnpm dev` running).
+- `src/index.css` is for global resets and base styles only. Don't use global classes.
+- Plain CSS only (modern nesting and custom properties are fine). No Sass or CSS-in-JS.
 
 ## Conventions
 

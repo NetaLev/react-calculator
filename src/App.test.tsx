@@ -10,3 +10,11 @@ test('renders Hello World', async () => {
     .element(page.getByRole('heading', { name: 'Hello World' }))
     .toBeVisible()
 })
+
+test('styles the heading with a CSS Module class', async () => {
+  await render(<App />)
+
+  const heading = page.getByRole('heading', { name: 'Hello World' })
+  await expect.element(heading).toHaveClass(/title/)
+  await expect.element(heading).toHaveStyle({ textAlign: 'center' })
+})

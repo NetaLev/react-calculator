@@ -7,7 +7,7 @@ import prettier from 'eslint-config-prettier/flat'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist', 'coverage', '**/*.d.css.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
