@@ -1,6 +1,13 @@
 # Calculator
 
-A React calculator app. It currently renders only "Hello World".
+A React calculator web app that adds, subtracts, multiplies and divides. Required behaviour is defined in `docs/SPEC.md`.
+
+First-time setup (Node via nvm, pnpm, Playwright Chromium) is in `README.md`.
+
+## Spec
+
+- Read `docs/SPEC.md` before implementing or testing any calculator behaviour. It is the source of truth.
+- If behaviour isn't covered by the spec, ask instead of inventing it. Once decided, add the rule to the spec in the same change.
 
 ## Stack
 
@@ -30,10 +37,22 @@ Before finishing a task, run: `pnpm lint && pnpm test:run && pnpm build`
 - `src/index.css` is for global resets and base styles only. Don't use global classes.
 - Plain CSS only (modern nesting and custom properties are fine). No Sass or CSS-in-JS.
 
-## Conventions
+## Architecture
+
+- Calculator logic (tokenize, parse, evaluate, format) lives in `src/calculator/` as pure TypeScript with no React imports, so it can be unit-tested directly.
+- Components only render state and forward button or keyboard input to that logic.
+- Never use `eval`, `new Function` or similar to evaluate expressions. Parse them explicitly.
+
+## Testing
 
 - **Tests run in a real browser**, not jsdom. Use `render` from `vitest-browser-react` and `page` from `vitest/browser`. Make assertions with `await expect.element(page.getBy…(…)).toBe…()`. Do not add jsdom, happy-dom or `@testing-library/react`.
-- Test files are `*.test.tsx` and sit next to the code they test in `src/`.
+- Test files sit next to the code they test in `src/`: `*.test.ts` for pure logic, `*.test.tsx` for components.
+- Query elements the way a user finds them: `page.getByRole('button', { name: '7' })`, not test IDs.
+- Every rule and example in `docs/SPEC.md` should be covered by at least one test.
+- Run a single file with `pnpm test:run src/path/to/file.test.ts`.
+
+## Conventions
+
 - React Compiler is on: don't hand-write `useMemo` / `useCallback` / `React.memo` for performance.
 - Import from `src` with the `@/` alias (`@/App`). It's configured in `vite.config.ts` and `tsconfig.app.json`.
 - A pre-commit hook (husky + lint-staged) runs `eslint --fix` and `prettier --write` on staged files.
