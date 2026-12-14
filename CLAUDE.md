@@ -9,6 +9,10 @@ First-time setup (Node via nvm, pnpm, Playwright Chromium) is in `README.md`.
 - Read `docs/SPEC.md` before implementing or testing any calculator behaviour. It is the source of truth.
 - If behaviour isn't covered by the spec, ask instead of inventing it. Once decided, add the rule to the spec in the same change.
 
+## Code style
+
+- Read `docs/CODE_STYLE.md` before writing code: `type` not `interface`, and one folder per component (`X/X.tsx`, `X.types.ts`, `X.module.css`, …).
+
 ## Stack
 
 - React 19 with the React Compiler (`reactCompilerPreset` via `@rolldown/plugin-babel` in `vite.config.ts`)
@@ -31,7 +35,7 @@ Before finishing a task, run: `pnpm lint && pnpm test:run && pnpm build`
 
 ## Styling
 
-- Component styles go in CSS Modules: `Component.module.css` next to `Component.tsx`, imported as `import styles from './Component.module.css'`.
+- Component styles go in CSS Modules: `Component.module.css` in the component's folder, next to `Component.tsx`, imported as `import styles from './Component.module.css'`.
 - Use camelCase class names (`.displayValue` → `styles.displayValue`). Vite's `localsConvention: 'camelCaseOnly'` means kebab-case names are exposed only as camelCase.
 - Class names are type-checked: `typed-css-modules` generates `*.module.d.css.ts` files, so `styles.typo` fails `tsc`. These files are generated and gitignored, so never edit or commit them. After adding or renaming a class, run `pnpm css:types` (or keep `pnpm dev` running).
 - `src/index.css` is for global resets and base styles only. Don't use global classes.
@@ -42,6 +46,13 @@ Before finishing a task, run: `pnpm lint && pnpm test:run && pnpm build`
 - Calculator logic (tokenize, parse, evaluate, format) lives in `src/calculator/` as pure TypeScript with no React imports, so it can be unit-tested directly.
 - Components only render state and forward button or keyboard input to that logic.
 - Never use `eval`, `new Function` or similar to evaluate expressions. Parse them explicitly.
+
+## Accessibility
+
+- Every action must work with the mouse alone and with the keyboard alone.
+- Use native `<button type="button">` elements. Never remove focus outlines.
+- Buttons whose label is a symbol get a word `aria-label` (`÷` → `divide`). Tests query buttons by these names.
+- The display is an `<output>` (read-only, not focusable). Never make it an editable field.
 
 ## Testing
 

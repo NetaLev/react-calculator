@@ -20,5 +20,9 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // docs/CODE_STYLE.md: use `type`, not `interface`
+      '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+    },
   },
 ])

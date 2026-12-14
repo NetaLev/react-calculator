@@ -55,6 +55,16 @@ src/
   App.module.css   # component styles (CSS Module)
   App.test.tsx     # browser test, colocated with the component
   index.css        # global base styles only
+  components/
+    Calculator/    # one folder per component (see docs/CODE_STYLE.md)
+      Calculator.tsx
+      Calculator.types.ts
+      Calculator.constants.ts
+      Calculator.module.css
+      Calculator.test.tsx
+docs/
+  SPEC.md          # required calculator behaviour
+  CODE_STYLE.md    # code conventions
 public/            # static assets served as-is
 ```
 
