@@ -27,11 +27,13 @@ function Calculator() {
             <button
               key={button.id}
               type="button"
-              className={
-                button.action.type === 'delete'
-                  ? `${styles.button} ${styles.delete}`
-                  : styles.button
-              }
+              className={[
+                styles.button,
+                styles[button.role],
+                button.action.type === 'delete' && styles.delete,
+              ]
+                .filter(Boolean)
+                .join(' ')}
               aria-label={button.ariaLabel}
               onClick={() => dispatch(button.action)}
             >
