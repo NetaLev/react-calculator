@@ -67,7 +67,7 @@ Done during the edge-case review: every decided row was applied to the spec as i
 
 ## Step 2: TDD the modules, bottom-up
 
-In progress: all six `*.test.ts` files are written and fail (red) because the modules don't exist yet. Next: `calculator.types.ts` / `calculator.constants.ts`, then make each test file pass, bottom-up.
+Done: all modules are written and every test passes. `Operator` moved to `calculator.types.ts`. Coverage of `src/calculator/` is 100% (statements, branches, functions, lines). For that, tests were added for: malformed `parseDecimal` literals, a subtraction that crosses zero, a negative division, a dividend with more than `DIVISION_DIGITS` digits, and `evaluate` throwing on token lists that `tokenize` never produces. `tokenize` rejects two numbers in a row (`2 - 3`) because it expects numbers and operators to alternate.
 
 For each module: write the `*.test.ts` first, run it and watch it fail (`pnpm test:run --project unit src/calculator/<file>.test.ts`), then write the minimum code to pass it, then refactor. Files go in `src/calculator/`, use `type` not `interface`, have no React imports, and never use `eval`.
 
