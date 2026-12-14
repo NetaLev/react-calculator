@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import type { CalculatorAction } from '@/input/reducer/reducer.types'
 import { BUTTONS } from './Calculator.constants'
+import type { KeyRole } from './Calculator.types'
 
 test('ids are unique', () => {
   const ids = BUTTONS.map((b) => b.id)
@@ -30,6 +31,21 @@ test.each<[string, CalculatorAction]>([
   const matches = BUTTONS.filter((b) => b.label === label)
   expect(matches).toHaveLength(1)
   expect(matches[0].action).toEqual(action)
+})
+
+const ROLES: Record<CalculatorAction['type'], KeyRole> = {
+  digit: 'digit',
+  decimal: 'digit',
+  operator: 'op',
+  equals: 'equals',
+  delete: 'clear',
+  clear: 'clear',
+}
+
+test('each button is styled by the kind of action it sends', () => {
+  for (const button of BUTTONS) {
+    expect(button.role, button.id).toBe(ROLES[button.action.type])
+  }
 })
 
 test('symbol buttons have a spoken name', () => {

@@ -5,6 +5,7 @@ import type { CalculatorButton } from './Calculator.types'
 const digit = (value: string): CalculatorButton => ({
   id: `digit-${value}`,
   label: value,
+  role: 'digit',
   action: { type: 'digit', digit: value },
 })
 
@@ -12,6 +13,7 @@ const operator = (value: Operator, name: string): CalculatorButton => ({
   id: `operator-${name}`,
   label: value,
   ariaLabel: name,
+  role: 'op',
   action: { type: 'operator', operator: value },
 })
 
@@ -20,12 +22,14 @@ export const BUTTONS: readonly CalculatorButton[] = [
     id: 'delete',
     label: 'CE',
     ariaLabel: 'delete',
+    role: 'clear',
     action: { type: 'delete' },
   },
   {
     id: 'clear',
     label: 'AC',
     ariaLabel: 'all clear',
+    role: 'clear',
     action: { type: 'clear' },
   },
   digit('7'),
@@ -45,12 +49,14 @@ export const BUTTONS: readonly CalculatorButton[] = [
     id: 'decimal',
     label: '.',
     ariaLabel: 'decimal point',
+    role: 'digit',
     action: { type: 'decimal' },
   },
   {
     id: 'equals',
     label: '=',
     ariaLabel: 'equals',
+    role: 'equals',
     action: { type: 'equals' },
   },
   operator('+', 'add'),
