@@ -1,6 +1,6 @@
 # Plan: Input reducer (TDD, Node unit tests)
 
-> **Status: in progress.** Spec decisions applied; tests written (red).
+> **Status: done.** Spec decisions applied, 84 reducer tests pass, and `src/engine/` and `src/input/` have 100% coverage. Next: wire the reducer into the Calculator component with keyboard input, toasts and browser tests.
 
 ## Context
 
