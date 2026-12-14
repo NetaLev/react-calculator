@@ -34,14 +34,15 @@
 .display {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-rows: 1fr auto;
   gap: var(--display-gap);
-  padding: var(--display-padding);
+  padding-inline: var(--display-padding);
   text-align: end;
   overflow-wrap: anywhere;
 }
 
 .result {
+  display: grid;
+  align-content: center;
   min-block-size: 1.2em;
   font-size: var(--result-size);
 }
