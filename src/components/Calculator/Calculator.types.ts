@@ -1,11 +1,8 @@
-export type ButtonKind =
-  'digit' | 'decimal' | 'operator' | 'equals' | 'delete' | 'clear'
+import type { CalculatorAction } from '@/input/reducer/reducer.types'
 
 export type CalculatorButton = {
   id: string
-  kind: ButtonKind
   label: string
   ariaLabel?: string
-  keys: readonly string[]
-  value?: string
+  action: CalculatorAction
 }
