@@ -26,6 +26,7 @@ dist-ssr
 # Testing
 coverage
 .vitest-attachments
+.vitest/
 __screenshots__
 
 # Generated CSS Module types (pnpm css:types)

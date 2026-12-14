@@ -1,7 +1,13 @@
+import Calculator from '@/components/Calculator/Calculator'
 import styles from './App.module.css'
 
 function App() {
-  return <h1 className={styles.title}>Hello World</h1>
+  return (
+    <main>
+      <h1 className={styles.visuallyHidden}>Calculator</h1>
+      <Calculator />
+    </main>
+  )
 }
 
 export default App

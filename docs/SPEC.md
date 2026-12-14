@@ -29,8 +29,25 @@ A calculator that performs the four basic arithmetic operations: addition, subtr
 | Multiply      | `×`    | `*`            |
 | Divide        | `÷`    | `/`            |
 | Evaluate      | `=`    | `Enter` or `=` |
-| Clear all     | `C`    | `Escape`       |
-| Delete last   | `⌫`    | `Backspace`    |
+| Clear all     | `AC`   | `Escape`       |
+| Delete last   | `CE`   | `Backspace`    |
+
+## Layout and accessibility
+
+```
+[ display: expression line / result line ]
+[    ] [    ] [ CE ] [ AC ]
+[ 7  ] [ 8  ] [ 9  ] [ ÷  ]
+[ 4  ] [ 5  ] [ 6  ] [ ×  ]
+[ 1  ] [ 2  ] [ 3  ] [ −  ]
+[ 0  ] [ .  ] [ =  ] [ +  ]
+```
+
+- The calculator fills the full height of the screen and adapts to its width.
+- Buttons are always square. Each is the largest square that lets the whole keypad fit under the display: on wide screens the height sets the size, on narrow screens the width does (leaving empty space below the keypad). Buttons never go below 44px.
+- The display is read-only. Only the buttons and their keyboard keys change it.
+- Every action works with the mouse alone and with the keyboard alone. Tab order follows the grid, left to right, top to bottom.
+- Spoken button names: digits use their number; `.` decimal point, `+` add, `−` subtract, `×` multiply, `÷` divide, `=` equals, `CE` delete, `AC` all clear.
 
 ## Rules
 
@@ -45,7 +62,7 @@ A calculator that performs the four basic arithmetic operations: addition, subtr
 9. **After a result:**
    - typing an operator continues from the result (`= 5`, then `+ 2 =` gives `7`)
    - typing a digit or `.` starts a new expression
-10. **Clear and delete.** `C` clears everything. `⌫` removes the last character typed and does nothing on an empty expression or after a result.
+10. **Clear and delete.** `AC` clears everything. `CE` removes the last character typed and does nothing on an empty expression or after a result.
 
 ## Out of scope
 
