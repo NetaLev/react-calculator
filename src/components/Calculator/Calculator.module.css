@@ -12,10 +12,7 @@
   --result-size: clamp(1.75rem, 8vmin, 3rem);
   --display-padding: 0.5rem;
   --display-gap: 0.25rem;
-  --display: calc(
-    15dvh + var(--result-size) * 1.2 + var(--display-gap) + 2 *
-      var(--display-padding)
-  );
+  --display: calc(15dvh + var(--result-size) * 1.2 + var(--display-gap));
   --cell: max(
     var(--min-cell),
     min(
