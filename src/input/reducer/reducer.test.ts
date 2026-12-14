@@ -4,20 +4,16 @@ import { INITIAL_STATE } from './reducer.constants'
 import { reduce } from './reducer'
 import type { CalculatorAction, CalculatorState } from './reducer.types'
 
-const OPERATORS: Record<string, Operator> = {
-  '+': '+',
-  '-': '−',
-  '−': '−',
-  '×': '×',
-  '÷': '÷',
-}
+const toOperator = (key: string): Operator | undefined =>
+  key === '-' ? '−' : (['+', '×', '÷'] as const).find((op) => op === key)
 
 const toAction = (key: string): CalculatorAction => {
   if (key === 'CE') return { type: 'delete' }
   if (key === 'AC') return { type: 'clear' }
   if (key === '.') return { type: 'decimal' }
   if (key === '=') return { type: 'equals' }
-  if (key in OPERATORS) return { type: 'operator', operator: OPERATORS[key] }
+  const operator = toOperator(key)
+  if (operator) return { type: 'operator', operator }
   if (/^\d$/.test(key)) return { type: 'digit', digit: key }
   throw new Error(`Unknown key: ${key}`)
 }
