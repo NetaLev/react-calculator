@@ -12,7 +12,7 @@
   --result-size: clamp(2.5rem, 9vmin, 3.5rem);
   --display-padding: 0.5rem;
   --display-gap: 0.25rem;
-  --display-border: 4px;
+  --display-border: 0.25rem;
   --display: calc(
     15dvh + var(--result-size) * 1.2 + var(--display-gap) + 2 *
       var(--display-border)

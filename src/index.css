@@ -3,7 +3,7 @@
   --display-bg: #b7c4a0;
   --display-text: #1f2a17;
   --display-frame: #2b2f33;
-  --display-radius: 12px;
+  --display-radius: 0.75rem;
   --key-digit-bg: #f4efe4;
   --key-digit-text: #2b2b2b;
   --key-op-bg: #5b6770;
@@ -12,7 +12,7 @@
   --key-clear-text: #fff;
   --key-equals-bg: #e07a2a;
   --key-equals-text: #1f1a14;
-  --key-radius: 10px;
+  --key-radius: 0.625rem;
   --key-shadow: 0 5px 0 rgb(0 0 0 / 28%);
   --focus-ring: #1f2a17;
 }
