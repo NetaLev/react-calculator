@@ -17,6 +17,7 @@ A calculator that performs the four basic arithmetic operations: addition, subtr
 
 - **Expression line:** the expression being typed, using the symbols `+ − × ÷`.
 - **Result line:** the result after `=`, or `Error`.
+- The expression has no length limit.
 
 ## Input
 
@@ -51,18 +52,19 @@ A calculator that performs the four basic arithmetic operations: addition, subtr
 
 ## Rules
 
-1. **Negative numbers.** `−` may start a number at the beginning of the expression or right after another operator: `-5 + 2`, `2 × -3`.
-2. **Decimals.** A number can contain at most one decimal point. Typing `.` at the start of a number inserts `0.`.
-3. **Leading zeros.** A number can't start with more than one zero: typing `0` then `5` gives `5`, not `05`.
-4. **Replacing operators.** Typing an operator right after another operator replaces it (`2 + ×` becomes `2 ×`), except for `−` starting a negative number (rule 1).
-5. **Incomplete expressions.** Pressing `=` on an empty expression or one ending in an operator does nothing.
-6. **Division by zero.** The result shows `Error`. The next input starts a new expression.
-7. **Precision.** Results are rounded to 12 significant digits and trailing zeros are dropped, so `0.1 + 0.2` shows `0.3`.
-8. **Large and small numbers.** Very large or very small results use exponent form, following JavaScript's number-to-string rules: `1e+21` and above, and below `1e-7` (for example `1e-8`).
+1. **Negative numbers.** Only the first number of an expression can be negative. Subtract (`−` button, `-` key) on an empty expression types the sign `-`; pressing it again does nothing. Anywhere else, `−` is the subtract operator. The sign is shown as `-` (hyphen) and subtraction as `−` (U+2212): `-5 + 2`, `7 − 10`.
+2. **Decimals.** A number can contain at most one decimal point; a second `.` is ignored and the UI shows the toast “Invalid format used”. Typing `.` at the start of a number inserts `0.`, also after the sign: `-` then `.` gives `-0.`. A number may end with a point: `5.` counts as `5`.
+3. **Leading zeros.** A digit typed after a lone `0` replaces it: `0` then `5` gives `5`, and `-0` then `5` gives `-5`. Zeros after the point are kept (`0.05`).
+4. **Operators.** Typing an operator right after another operator replaces it (`2 + ×` becomes `2 ×`, `2 +` then `−` becomes `2 −`). Typing `+`, `×` or `÷` before there is a number (on an empty expression, or one that is only `-`) is ignored, and the UI shows the toast “Invalid format used”.
+5. **Incomplete expressions.** Pressing `=` on an empty expression, on a lone `-` (rule 1), or on one ending in an operator does nothing, and the UI shows the toast “Invalid format used”.
+6. **Division by zero.** Dividing any number by zero, including `0 ÷ 0`, shows `Error`. After `Error`, every key behaves as it does on an empty expression.
+7. **Precision.** Addition, subtraction and multiplication are exact, so `0.1 + 0.2` shows `0.3` and `0.3 − 0.1 − 0.2` shows `0`. Only division may need rounding. Results are rounded to 12 significant digits, half away from zero (`…2.5` → `…3`, `-…2.5` → `-…3`), and trailing zeros are dropped: `1 ÷ 3` shows `0.333333333333`. In plain form, rounded-away digits show as zeros (`999998999999000000`). Zero is always shown as `0`, never `-0`.
+8. **Large and small numbers.** Results with a size of `1e+21` or more, or below `1e-6` (but not 0), use exponent form: `1e+21`, `1e-7`. `0.000001` stays plain. The form is chosen after rounding, so `999999999999999999999` shows `1e+21`. A result too large to format (above about `1.8e+308`) shows `Error`, as in rule 6. Very small results have no practical limit (`1e-600` is shown).
 9. **After a result:**
-   - typing an operator continues from the result (`= 5`, then `+ 2 =` gives `7`)
+   - typing an operator continues from the result as displayed (`= 5`, then `+ 2 =` gives `7`; `1 ÷ 3 =`, then `× 3 =` gives `0.999999999999`)
    - typing a digit or `.` starts a new expression
-10. **Clear and delete.** `AC` clears everything. `CE` removes the last character typed and does nothing on an empty expression or after a result.
+10. **Clear and delete.** `AC` clears everything. `CE` removes the last character typed and does nothing on an empty expression or after a result. When `CE` removes the operator typed right after a result, the result is shown again and rule 9 applies to the next key.
+11. **Digit limit.** A typed number has at most 12 digits (0–9, including a leading `0`; the sign and point don't count). A further digit is ignored and the UI shows the toast “Maximum 12 digits”. Results continued under rule 9 are exempt.
 
 ## Out of scope
 
@@ -70,20 +72,36 @@ Parentheses, percent, square root, memory keys and calculation history.
 
 ## Acceptance examples
 
-| Input              | Result           |
-| ------------------ | ---------------- |
-| `2 + 3 =`          | `5`              |
-| `7 − 10 =`         | `-3`             |
-| `6 × 7 =`          | `42`             |
-| `10 ÷ 4 =`         | `2.5`            |
-| `2 + 3 × 4 =`      | `14`             |
-| `8 ÷ 4 × 2 =`      | `4`              |
-| `10 − 4 − 3 =`     | `3`              |
-| `2 × -3 =`         | `-6`             |
-| `0.1 + 0.2 =`      | `0.3`            |
-| `1 ÷ 3 =`          | `0.333333333333` |
-| `1 ÷ 0 =`          | `Error`          |
-| `2 + =`            | no change        |
-| `2 + × 3 =`        | `6`              |
-| `5 =` then `+ 2 =` | `7`              |
-| `5 =` then `3 =`   | `3`              |
+| Input                                          | Result                |
+| ---------------------------------------------- | --------------------- |
+| `2 + 3 =`                                      | `5`                   |
+| `7 − 10 =`                                     | `-3`                  |
+| `6 × 7 =`                                      | `42`                  |
+| `10 ÷ 4 =`                                     | `2.5`                 |
+| `2 + 3 × 4 =`                                  | `14`                  |
+| `8 ÷ 4 × 2 =`                                  | `4`                   |
+| `10 − 4 − 3 =`                                 | `3`                   |
+| `-5 + 2 =`                                     | `-3`                  |
+| `0.1 + 0.2 =`                                  | `0.3`                 |
+| `0.3 − 0.1 − 0.2 =`                            | `0`                   |
+| `1.1 − 1 − 0.1 =`                              | `0`                   |
+| `1 ÷ 3 =`                                      | `0.333333333333`      |
+| `2 ÷ 3 =`                                      | `0.666666666667`      |
+| `246913578025 ÷ 2 =`                           | `123456789013`        |
+| `-5 × 0 =`                                     | `0`                   |
+| `1 ÷ 0 =`                                      | `Error`               |
+| `0 ÷ 0 =`                                      | `Error`               |
+| `999999 × 999999999999 =`                      | `999998999999000000`  |
+| `999999999999 × 999999999999 =`                | `9.99999999998e+23`   |
+| `100000000000 × 10000000000 =`                 | `1e+21`               |
+| `999999999999 × 1000000000 + 999999999 =`      | `1e+21`               |
+| `1 ÷ 1000000 =`                                | `0.000001`            |
+| `1 ÷ 10000000 =`                               | `1e-7`                |
+| `1e+300` (a result) then `× 1000000000 =`      | `Error`               |
+| `2 + =`                                        | no change, toast      |
+| `5. =`                                         | `5`                   |
+| `2 + × 3 =`                                    | `6`                   |
+| `5 =` then `+ 2 =`                             | `7`                   |
+| `1 ÷ 3 =` then `× 3 =`                         | `0.999999999999`      |
+| `100000000000 × 10000000000 =` then `÷ 1000 =` | `1000000000000000000` |
+| `5 =` then `3 =`                               | `3`                   |
