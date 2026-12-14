@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { DIVISION_DIGITS } from './calculator.constants'
-import type { Decimal } from './calculator.types'
+import { DIVISION_DIGITS } from './decimal.constants'
+import type { Decimal } from './decimal.types'
 import {
   add,
   divide,

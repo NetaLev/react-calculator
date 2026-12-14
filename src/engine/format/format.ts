@@ -1,10 +1,10 @@
+import { toNumericString } from '@/engine/decimal/decimal'
+import type { Decimal } from '@/engine/decimal/decimal.types'
 import {
   EXPONENT_MAX,
   EXPONENT_MIN,
   RESULT_SIGNIFICANT_DIGITS,
-} from './calculator.constants'
-import type { Decimal } from './calculator.types'
-import { toNumericString } from './decimal'
+} from './format.constants'
 
 const formatter = (notation: 'standard' | 'scientific') =>
   new Intl.NumberFormat('en-US', {
@@ -18,18 +18,10 @@ const formatter = (notation: 'standard' | 'scientific') =>
 const standard = formatter('standard')
 const scientific = formatter('scientific')
 
-const formatScientific = (value: Intl.StringNumericLiteral) => {
-  try {
-    return scientific.format(value)
-  } catch {
-    return null
-  }
-}
-
 export const format = (decimal: Decimal): string | null => {
   const value = toNumericString(decimal) as Intl.StringNumericLiteral
-  const rounded = formatScientific(value)
-  if (rounded === null || rounded.includes('∞')) return null
+  const rounded = scientific.format(value)
+  if (rounded.includes('∞')) return null
 
   const [mantissa, exponentText] = rounded.split('E')
   const exponent = Number(exponentText)

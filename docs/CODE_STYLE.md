@@ -28,6 +28,19 @@ Only add the files a component needs. Example: `src/components/Calculator/`.
 
 `src/App.tsx` is the root entry and stays in `src/`.
 
+## Logic modules
+
+Pure TypeScript logic follows the same pattern, in camelCase. Module `x` lives in `src/<area>/x/`, where `<area>` is `engine` (arithmetic) or `input` (input rules):
+
+| File             | Contents               |
+| ---------------- | ---------------------- |
+| `x.ts`           | The module's functions |
+| `x.types.ts`     | Its types              |
+| `x.constants.ts` | Its constants          |
+| `x.test.ts`      | Its unit tests         |
+
+Only add the files a module needs. A type or constant lives in the module that owns it. Other modules import it from there with the `@/` alias (`@/engine/decimal/decimal.types`). Example: `src/engine/decimal/`.
+
 ## Tests
 
 - Browser tests (tests that render components) are named `<name>.browser.test.tsx`.

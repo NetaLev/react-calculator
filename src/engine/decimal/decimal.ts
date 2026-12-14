@@ -1,9 +1,9 @@
-import { DIVISION_DIGITS } from './calculator.constants'
-import type { Decimal } from './calculator.types'
+import { DIVISION_DIGITS, UNSIGNED_DECIMAL } from './decimal.constants'
+import type { Decimal } from './decimal.types'
 
-const DECIMAL_LITERAL = /^(-?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/
+const DECIMAL_LITERAL = new RegExp(`^-?${UNSIGNED_DECIMAL}$`)
 
-const ZERO: Decimal = { coefficient: 0n, exponent: 0 }
+export const ZERO: Decimal = { coefficient: 0n, exponent: 0 }
 
 const normalize = (coefficient: bigint, exponent: number): Decimal => {
   if (coefficient === 0n) return ZERO
@@ -18,10 +18,12 @@ const digitCount = (value: bigint) =>
   (value < 0n ? -value : value).toString().length
 
 export const parseDecimal = (literal: string): Decimal => {
-  const match = DECIMAL_LITERAL.exec(literal)
-  if (!match) throw new Error(`Not a decimal literal: ${literal}`)
-  const [, sign, integer, fraction = '', exponent = '0'] = match
-  const coefficient = BigInt(`${sign}${integer}${fraction}`)
+  if (!DECIMAL_LITERAL.test(literal)) {
+    throw new Error(`Not a decimal literal: ${literal}`)
+  }
+  const [mantissa, exponent = '0'] = literal.split('e')
+  const [integer, fraction = ''] = mantissa.split('.')
+  const coefficient = BigInt(`${integer}${fraction}`)
   return normalize(coefficient, Number(exponent) - fraction.length)
 }
 
@@ -36,7 +38,7 @@ export const add = (a: Decimal, b: Decimal): Decimal => {
   return normalize(scaleTo(a, exponent) + scaleTo(b, exponent), exponent)
 }
 
-const negate = ({ coefficient, exponent }: Decimal): Decimal => ({
+export const negate = ({ coefficient, exponent }: Decimal): Decimal => ({
   coefficient: -coefficient,
   exponent,
 })

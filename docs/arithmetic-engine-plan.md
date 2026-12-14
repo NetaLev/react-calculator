@@ -7,7 +7,7 @@ The UI layout exists but nothing computes yet. This task builds the pure arithme
 Decisions made in discussion:
 
 - **Exact decimal arithmetic on `BigInt`** (not doubles). Plain doubles give a garbage result for cancellation: `0.3 − 0.1 − 0.2` shows `-2.77555756156e-17`.
-- **Formatting with native `Intl.NumberFormat`** on decimal strings (never JS Numbers): exact, built-in 12-significant-digit `halfExpand` rounding. We follow Intl's limits: above `Number.MAX_VALUE` (~1.8e+308) Intl gives `∞`, and below ~`1e-999999999` ICU throws. Either case shows `Error`. Only the final result is checked; intermediate values are exact BigInt with no limit (`1e300 × 1e300 ÷ 1e300` gives `1e+300`).
+- **Formatting with native `Intl.NumberFormat`** on decimal strings (never JS Numbers): exact, built-in 12-significant-digit `halfExpand` rounding. We follow Intl's limits: above `Number.MAX_VALUE` (~1.8e+308) Intl gives `∞`, which shows `Error`. Below ~`1e-999999999` ICU throws, but that takes about 83 million keypresses to reach (each `÷` moves the exponent by about 12 at most), so it is not guarded (Step 3). Only the final result is checked; intermediate values are exact BigInt with no limit (`1e300 × 1e300 ÷ 1e300` gives `1e+300`).
 - **Continuing after a result uses the displayed (rounded) value** (WYSIWYG).
 - **Input digit limit: 12 digits per typed number.** Only 0–9 count, including a leading `0`; `-` and `.` don't. A 13th digit is ignored. Results are exempt. The engine exposes the check so the later input reducer can reject the key and the UI can show a toast.
 - **Scope: engine only.** The input reducer (rules 1–4, 9, 10, plus the digit limit) is a follow-up.
@@ -150,6 +150,15 @@ Tests:
 - Every **acceptance example** in the spec that `calculate` alone covers (the "then" rows run as two calls).
 - `''`, `'2 +'` and `'-'` give `incomplete`.
 - `1 ÷ 0` gives `error`; result `1e+300` then `× 1000000000` gives `error`.
+
+## Step 3: Simplify and restructure (review of PR #5)
+
+Done. The code from Step 2 was simplified, and the logic now follows the component folder convention (`docs/CODE_STYLE.md`, "Logic modules"):
+
+- `tokenize` became `parse`. It checks the whole expression with one regex and returns `Step[] = { operator, operand: Decimal }[]`, where the first number is `+ n`. `Token` is gone. Because the type rules out malformed lists, `evaluate`'s shape guards and their 3 tests are gone too. `parse` and `parseDecimal` share one number pattern (`UNSIGNED_DECIMAL`).
+- `evaluate` makes one pass with a running sum. `−` adds the negated operand, and `×`/`÷` fold into the current term.
+- `format` no longer catches ICU's throw below ~`1e-999999999` (unreachable, see Context). Its `1e-1000000000` test is removed.
+- `src/calculator/` became `src/engine/{calculate,parse,evaluate,decimal,format}/`. `digits` moved to `src/input/digits/`. `calculator.types.ts` and `calculator.constants.ts` were split into the modules that own each type and constant.
 
 ## Critical files
 
