@@ -2,6 +2,8 @@
 
 A calculator web app that adds, subtracts, multiplies and divides, built with React, Vite and TypeScript.
 
+The source code is on GitHub: [github.com/NetaLev/react-calculator](https://github.com/NetaLev/react-calculator/).
+
 ## What was built
 
 - **Full expressions with precedence.** You type a whole expression such as `2 + 3 × 4` and press `=`. `×` and `÷` go before `+` and `−`, and equal operators run left to right, so the result is `14`.
