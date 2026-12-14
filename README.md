@@ -53,7 +53,7 @@ src/
   main.tsx         # entry point
   App.tsx          # root component
   App.module.css   # component styles (CSS Module)
-  App.test.tsx     # browser test, colocated with the component
+  App.browser.test.tsx  # browser test, colocated with the component
   index.css        # global base styles only
   components/
     Calculator/    # one folder per component (see docs/CODE_STYLE.md)
@@ -61,7 +61,7 @@ src/
       Calculator.types.ts
       Calculator.constants.ts
       Calculator.module.css
-      Calculator.test.tsx
+      Calculator.browser.test.tsx
 docs/
   SPEC.md          # required calculator behaviour
   CODE_STYLE.md    # code conventions

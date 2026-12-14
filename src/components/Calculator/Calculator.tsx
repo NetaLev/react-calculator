@@ -2,17 +2,12 @@ import { BUTTONS } from './Calculator.constants'
 import styles from './Calculator.module.css'
 
 function Calculator() {
-  // Display values come from the calculator logic in a later step.
   const expression = ''
   const result = ''
 
   return (
     <section className={styles.calculator} aria-label="Calculator">
-      <output
-        className={styles.display}
-        aria-live="polite"
-        aria-label="Display"
-      >
+      <output className={styles.display} aria-label="Display">
         <div className={styles.expression}>{expression}</div>
         <div className={styles.result}>{result}</div>
       </output>

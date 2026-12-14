@@ -8,7 +8,6 @@ const digit = (value: string): CalculatorButton => ({
   value,
 })
 
-/** Keypad buttons in grid order (left to right, top to bottom), which is also the tab order. */
 export const BUTTONS: readonly CalculatorButton[] = [
   {
     id: 'delete',

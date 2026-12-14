@@ -57,7 +57,7 @@ Before finishing a task, run: `pnpm lint && pnpm test:run && pnpm build`
 ## Testing
 
 - **Tests run in a real browser**, not jsdom. Use `render` from `vitest-browser-react` and `page` from `vitest/browser`. Make assertions with `await expect.element(page.getBy…(…)).toBe…()`. Do not add jsdom, happy-dom or `@testing-library/react`.
-- Test files sit next to the code they test in `src/`: `*.test.ts` for pure logic, `*.test.tsx` for components.
+- Test files sit next to the code they test in `src/`: `*.test.ts` for pure logic, `*.browser.test.tsx` for components.
 - Query elements the way a user finds them: `page.getByRole('button', { name: '7' })`, not test IDs.
 - Every rule and example in `docs/SPEC.md` should be covered by at least one test.
 - Run a single file with `pnpm test:run src/path/to/file.test.ts`.

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import '@/index.css' // global resets the app loads in main.tsx
+import '@/index.css'
 import Calculator from './Calculator'
 
 const BUTTON_NAMES = [
@@ -75,7 +75,6 @@ test('lays out the keypad as a 4-column grid with two empty cells before CE', as
     .filter(Boolean)
   expect(columns).toHaveLength(4)
 
-  // CE sits in the third column, above 9.
   const nine = page.getByRole('button', { name: '9', exact: true }).element()
   expect(deleteButton.getBoundingClientRect().left).toBeCloseTo(
     nine.getBoundingClientRect().left,
@@ -103,7 +102,6 @@ test.each([
     .getBoundingClientRect()
   expect(keypad.right).toBeLessThanOrEqual(width)
   expect(keypad.bottom).toBeLessThanOrEqual(height)
-  // The keypad grows until it fills the height or the width.
   const fillsHeight = keypad.bottom > height - 20
   const fillsWidth = keypad.width > width - 40
   expect(fillsHeight || fillsWidth).toBe(true)
