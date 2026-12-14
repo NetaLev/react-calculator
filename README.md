@@ -60,6 +60,7 @@ docs/
   SPEC.md          # required calculator behaviour
   CODE_STYLE.md    # code conventions
   ARCHITECTURE.md  # design decisions and why
+  TESTING.md       # how and what to test
 public/            # static assets served as-is
 ```
 

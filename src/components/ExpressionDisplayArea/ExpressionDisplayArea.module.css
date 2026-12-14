@@ -1,0 +1,9 @@
+.area {
+  display: grid;
+  /* safe: once the text overflows, align to the top so it stays scrollable */
+  align-content: safe center;
+  min-block-size: 1.5em;
+  max-block-size: 15dvh;
+  overflow-y: auto;
+  font-size: clamp(1.25rem, 5vmin, 1.75rem);
+}

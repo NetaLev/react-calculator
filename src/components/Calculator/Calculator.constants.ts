@@ -1,83 +1,62 @@
+import type { Operator } from '@/engine/parse/parse.types'
+import type { Rejection } from '@/input/reducer/reducer.types'
 import type { CalculatorButton } from './Calculator.types'
 
 const digit = (value: string): CalculatorButton => ({
   id: `digit-${value}`,
-  kind: 'digit',
   label: value,
-  keys: [value],
-  value,
+  action: { type: 'digit', digit: value },
+})
+
+const operator = (value: Operator, name: string): CalculatorButton => ({
+  id: `operator-${name}`,
+  label: value,
+  ariaLabel: name,
+  action: { type: 'operator', operator: value },
 })
 
 export const BUTTONS: readonly CalculatorButton[] = [
   {
     id: 'delete',
-    kind: 'delete',
     label: 'CE',
     ariaLabel: 'delete',
-    keys: ['Backspace'],
+    action: { type: 'delete' },
   },
   {
     id: 'clear',
-    kind: 'clear',
     label: 'AC',
     ariaLabel: 'all clear',
-    keys: ['Escape'],
+    action: { type: 'clear' },
   },
   digit('7'),
   digit('8'),
   digit('9'),
-  {
-    id: 'operator-divide',
-    kind: 'operator',
-    label: '÷',
-    ariaLabel: 'divide',
-    keys: ['/'],
-    value: '÷',
-  },
+  operator('÷', 'divide'),
   digit('4'),
   digit('5'),
   digit('6'),
-  {
-    id: 'operator-multiply',
-    kind: 'operator',
-    label: '×',
-    ariaLabel: 'multiply',
-    keys: ['*'],
-    value: '×',
-  },
+  operator('×', 'multiply'),
   digit('1'),
   digit('2'),
   digit('3'),
-  {
-    id: 'operator-subtract',
-    kind: 'operator',
-    label: '−',
-    ariaLabel: 'subtract',
-    keys: ['-'],
-    value: '−',
-  },
+  operator('−', 'subtract'),
   digit('0'),
   {
     id: 'decimal',
-    kind: 'decimal',
     label: '.',
     ariaLabel: 'decimal point',
-    keys: ['.'],
-    value: '.',
+    action: { type: 'decimal' },
   },
   {
     id: 'equals',
-    kind: 'equals',
     label: '=',
     ariaLabel: 'equals',
-    keys: ['Enter', '='],
+    action: { type: 'equals' },
   },
-  {
-    id: 'operator-add',
-    kind: 'operator',
-    label: '+',
-    ariaLabel: 'add',
-    keys: ['+'],
-    value: '+',
-  },
+  operator('+', 'add'),
 ]
+
+export const REJECTION_MESSAGES: Record<Rejection, string> = {
+  'invalid-format': 'Invalid format used',
+  'max-digits': 'Maximum 12 digits',
+}

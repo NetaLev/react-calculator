@@ -170,7 +170,7 @@ describe('rule 9: after a result', () => {
     expect(press(rest, press(first)).result).toBe(result)
   })
 
-  test('an operator continues from the result and clears the result line', () => {
+  test('an operator continues from the result and clears the result display area', () => {
     expect(display(press('2 + 3 = +'))).toEqual({
       expression: '5 +',
       result: null,

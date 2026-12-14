@@ -1,52 +1,54 @@
 .calculator {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 0.75rem;
+  container-type: size;
   block-size: 100dvh;
   padding: 1rem;
 }
 
-.display {
-  display: grid;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  text-align: end;
-  overflow-wrap: anywhere;
-}
-
-.expression {
-  min-block-size: 1.5em;
-  font-size: clamp(1rem, 4vmin, 1.5rem);
-}
-
-.result {
-  min-block-size: 1.2em;
-  font-size: clamp(1.75rem, 8vmin, 3rem);
-}
-
-.keypadArea {
-  container-type: size;
-  display: grid;
-  place-items: center;
-}
-
-.keypad {
+.layout {
   --columns: 4;
   --rows: 5;
   --gap: 0.5rem;
   --min-cell: 44px;
+  --result-size: clamp(1.75rem, 8vmin, 3rem);
+  --display-padding: 0.5rem;
+  --display-gap: 0.25rem;
+  --display: calc(15dvh + var(--result-size) * 1.2 + var(--display-gap));
   --cell: max(
     var(--min-cell),
     min(
-      (100cqb - (var(--rows) - 1) * var(--gap)) / var(--rows),
+      (100cqb - var(--display) - var(--rows) * var(--gap)) / var(--rows),
       (100cqi - (var(--columns) - 1) * var(--gap)) / var(--columns)
     )
   );
 
   display: grid;
   grid-template-columns: repeat(var(--columns), var(--cell));
-  grid-auto-rows: var(--cell);
+  grid-template-rows: var(--display) repeat(var(--rows), var(--cell));
   gap: var(--gap);
+  justify-content: center;
+}
+
+.display {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--display-gap);
+  padding-inline: var(--display-padding);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.result {
+  display: grid;
+  align-content: center;
+  min-block-size: 1.2em;
+  font-size: var(--result-size);
+}
+
+.keypad {
+  grid-column: 1 / -1;
+  grid-row: 2 / -1;
+  display: grid;
+  grid-template: subgrid / subgrid;
 }
 
 .button {

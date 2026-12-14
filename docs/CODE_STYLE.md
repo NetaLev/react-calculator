@@ -26,6 +26,8 @@ Each component has its own folder named after it. Component `X` lives in `src/co
 
 Only add the files a component needs. Example: `src/components/Calculator/`.
 
+A private helper that only builds a constant stays in the constants file, unexported. For example, `digit` and `operator` in `Calculator.constants.ts` build the entries of `BUTTONS`.
+
 `src/App.tsx` is the root entry and stays in `src/`.
 
 ## Logic modules
@@ -43,8 +45,7 @@ Only add the files a module needs. A type or constant lives in the module that o
 
 ## Tests
 
-- Browser tests (tests that render components) are named `<name>.browser.test.tsx`.
-- Tests of pure logic are named `<name>.test.ts`.
+See `docs/TESTING.md`.
 
 ## Accessibility
 

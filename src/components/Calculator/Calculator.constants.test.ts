@@ -1,46 +1,40 @@
 import { expect, test } from 'vitest'
+import type { CalculatorAction } from '@/input/reducer/reducer.types'
 import { BUTTONS } from './Calculator.constants'
-
-const byLabel = (label: string) => BUTTONS.filter((b) => b.label === label)
 
 test('ids are unique', () => {
   const ids = BUTTONS.map((b) => b.id)
   expect(new Set(ids).size).toBe(ids.length)
 })
 
-test('every keyboard key maps to one button', () => {
-  const keys = BUTTONS.flatMap((b) => b.keys)
-  expect(new Set(keys).size).toBe(keys.length)
-})
-
-test.each([
-  ['0', ['0']],
-  ['1', ['1']],
-  ['2', ['2']],
-  ['3', ['3']],
-  ['4', ['4']],
-  ['5', ['5']],
-  ['6', ['6']],
-  ['7', ['7']],
-  ['8', ['8']],
-  ['9', ['9']],
-  ['.', ['.']],
-  ['+', ['+']],
-  ['−', ['-']],
-  ['×', ['*']],
-  ['÷', ['/']],
-  ['=', ['Enter', '=']],
-  ['AC', ['Escape']],
-  ['CE', ['Backspace']],
-])('the %s button uses the spec keys %j', (label, keys) => {
-  const matches = byLabel(label)
+test.each<[string, CalculatorAction]>([
+  ['0', { type: 'digit', digit: '0' }],
+  ['1', { type: 'digit', digit: '1' }],
+  ['2', { type: 'digit', digit: '2' }],
+  ['3', { type: 'digit', digit: '3' }],
+  ['4', { type: 'digit', digit: '4' }],
+  ['5', { type: 'digit', digit: '5' }],
+  ['6', { type: 'digit', digit: '6' }],
+  ['7', { type: 'digit', digit: '7' }],
+  ['8', { type: 'digit', digit: '8' }],
+  ['9', { type: 'digit', digit: '9' }],
+  ['.', { type: 'decimal' }],
+  ['+', { type: 'operator', operator: '+' }],
+  ['−', { type: 'operator', operator: '−' }],
+  ['×', { type: 'operator', operator: '×' }],
+  ['÷', { type: 'operator', operator: '÷' }],
+  ['=', { type: 'equals' }],
+  ['AC', { type: 'clear' }],
+  ['CE', { type: 'delete' }],
+])('the %s button sends %j', (label, action) => {
+  const matches = BUTTONS.filter((b) => b.label === label)
   expect(matches).toHaveLength(1)
-  expect(matches[0].keys).toEqual(keys)
+  expect(matches[0].action).toEqual(action)
 })
 
 test('symbol buttons have a spoken name', () => {
   for (const button of BUTTONS) {
-    if (button.kind !== 'digit') {
+    if (button.action.type !== 'digit') {
       expect(button.ariaLabel, button.id).toBeTruthy()
     }
   }

@@ -1,0 +1,16 @@
+.region {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline: 1rem;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: #222;
+  color: #fff;
+}
