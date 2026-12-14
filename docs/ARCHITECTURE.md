@@ -4,6 +4,8 @@
 
 `src/engine/` computes results as exact decimals on `BigInt`: each number is a coefficient × 10^exponent. Results are rounded to 12 significant digits and formatted with `Intl.NumberFormat`. Addition, subtraction and multiplication are exact. Division keeps 30 significant digits before the final rounding. The parser and the evaluator are hand-written, so they accept exactly the grammar in `SPEC.md`. The parser checks the whole expression with one strict regex and returns `{ operator, operand }` steps. The evaluator makes one iterative pass with a running sum: `×`/`÷` fold into the current term, and `+`/`−` add it to the sum.
 
+Subtract is `−` (U+2212) and the hyphen `-` is always part of a number: the sign of the first number (`-5`), a carried-over negative result (`-3 − 2`) or a negative exponent (`1e-7`). So the parser treats every `−` as an operator without looking at what's around it, and `-1e-7 − 2` reads unambiguously. The keyboard `-` key is mapped to `−`, and the reducer turns it into the sign only on an empty expression (rule 1).
+
 `format` gives `Intl.NumberFormat` a `<coefficient>e<exponent>` string (`toNumericString`), never a JS number, so the value stays exact and the string doesn't grow with the exponent. The plain or exponent form is chosen on the rounded value: the result is formatted in scientific notation first and its exponent decides (so `999999999999.9e9` gives `1e+21`).
 
 The range limits come from Intl. Above `Number.MAX_VALUE` (~`1.8e+308`) it returns `∞`, which shows `Error`. ICU throws below about `1e-999999999`, but reaching that takes about 83 million keypresses (each `÷` moves the exponent by at most about 12), so it isn't guarded. Only the final result is checked: intermediate values are exact `BigInt` with no limit.
