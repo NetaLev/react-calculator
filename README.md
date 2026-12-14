@@ -52,16 +52,10 @@ A pre-commit hook (husky + lint-staged) runs ESLint and Prettier on staged files
 src/
   main.tsx         # entry point
   App.tsx          # root component
-  App.module.css   # component styles (CSS Module)
-  App.browser.test.tsx  # browser test, colocated with the component
   index.css        # global base styles only
-  components/
-    Calculator/    # one folder per component (see docs/CODE_STYLE.md)
-      Calculator.tsx
-      Calculator.types.ts
-      Calculator.constants.ts
-      Calculator.module.css
-      Calculator.browser.test.tsx
+  components/      # React components, one folder each
+  engine/          # arithmetic engine (pure TypeScript)
+  input/           # input rules and the reducer (pure TypeScript)
 docs/
   SPEC.md          # required calculator behaviour
   CODE_STYLE.md    # code conventions
@@ -69,4 +63,4 @@ docs/
 public/            # static assets served as-is
 ```
 
-Imports from `src` use the `@/` alias, e.g. `import App from '@/App'`.
+Folder and file naming is in `docs/CODE_STYLE.md`. Imports from `src` use the `@/` alias, e.g. `import App from '@/App'`.
