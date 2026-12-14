@@ -57,12 +57,9 @@ Before finishing a task, run: `pnpm lint && pnpm test:run && pnpm build`
 
 ## Testing
 
-- Two Vitest projects: `*.test.ts` runs in Node (`unit`), `*.browser.test.tsx` runs in Chromium (`browser`).
-- **Component tests run in a real browser**, not jsdom. Use `render` from `vitest-browser-react` and `page` from `vitest/browser`. Make assertions with `await expect.element(page.getBy…(…)).toBe…()`. Do not add jsdom, happy-dom or `@testing-library/react`.
-- Test files sit next to the code they test in `src/`: `*.test.ts` for pure logic, `*.browser.test.tsx` for components.
-- Query elements the way a user finds them: `page.getByRole('button', { name: '7' })`, not test IDs.
-- Every rule and example in `docs/SPEC.md` should be covered by at least one test.
-- Run a single file with `pnpm test:run src/path/to/file.test.ts`.
+- Read `docs/TESTING.md` before writing or changing tests: what to test, how to wait, and why spec values are written out.
+- Component tests run in a real browser with `vitest-browser-react`. Do not add jsdom, happy-dom or `@testing-library/react`.
+- Never sleep in tests. Wait for a condition, or use fake timers for durations (see `docs/TESTING.md`).
 
 ## Conventions
 

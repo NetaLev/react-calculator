@@ -1,8 +1,10 @@
-import { describe, expect, test } from 'vitest'
+import { act } from 'react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/index.css'
 import Calculator from './Calculator'
+import { BUTTONS } from './Calculator.constants'
 
 const BUTTON_NAMES = [
   'delete',
@@ -26,15 +28,10 @@ const BUTTON_NAMES = [
 ]
 
 const NAME_FOR_SYMBOL: Record<string, string> = {
-  '.': 'decimal point',
-  '+': 'add',
-  '−': 'subtract',
+  ...Object.fromEntries(
+    BUTTONS.flatMap((b) => (b.ariaLabel ? [[b.label, b.ariaLabel]] : [])),
+  ),
   '-': 'subtract',
-  '×': 'multiply',
-  '÷': 'divide',
-  '=': 'equals',
-  CE: 'delete',
-  AC: 'all clear',
 }
 
 const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -52,21 +49,22 @@ const press = async (input: string) => {
   }
 }
 
-const expressionLine = () => page.getByRole('group', { name: 'Expression' })
-const resultLine = () => page.getByRole('group', { name: 'Result' })
+const expressionDisplayArea = () =>
+  page.getByRole('group', { name: 'Expression' })
+const resultDisplayArea = () => page.getByRole('group', { name: 'Result' })
 
 const expectDisplay = async (expression: string, result: string) => {
   await expect
     .poll(() => [
-      expressionLine().element().textContent,
-      resultLine().element().textContent,
+      expressionDisplayArea().element().textContent,
+      resultDisplayArea().element().textContent,
     ])
     .toEqual([expression, result])
 }
 
-const toast = (message: string) => page.getByText(message, { exact: true })
+const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const toast = (message: string) => page.getByText(message, { exact: true })
 
 describe('layout', () => {
   test('renders every button with an accessible name', async () => {
@@ -112,12 +110,14 @@ describe('layout', () => {
   test('lays out the keypad as a 4-column grid with two empty cells before CE', async () => {
     await render(<Calculator />)
 
-    const [deleteButton, , seven] = page.getByRole('button').elements()
-    const keypad = page.getByRole('group', { name: 'Keypad' }).element()
-    const columns = getComputedStyle(keypad)
-      .gridTemplateColumns.split(' ')
-      .filter(Boolean)
-    expect(columns).toHaveLength(4)
+    const buttons = page.getByRole('button').elements()
+    const [deleteButton, , seven] = buttons
+    const columns = new Set(
+      buttons.map((element) =>
+        Math.round(element.getBoundingClientRect().left),
+      ),
+    )
+    expect(columns.size).toBe(4)
 
     const nine = button('9').element()
     expect(deleteButton.getBoundingClientRect().left).toBeCloseTo(
@@ -151,6 +151,30 @@ describe('layout', () => {
     expect(fillsHeight || fillsWidth).toBe(true)
   })
 
+  test.each([
+    ['wide', 1280, 720],
+    ['narrow', 375, 812],
+  ])(
+    'the display is as wide as the keypad and sits directly above it on a %s screen',
+    async (_, width, height) => {
+      await page.viewport(width, height)
+      await render(<Calculator />)
+
+      const display = page
+        .getByRole('status', { name: 'Display' })
+        .element()
+        .getBoundingClientRect()
+      const keypad = page
+        .getByRole('group', { name: 'Keypad' })
+        .element()
+        .getBoundingClientRect()
+      expect(display.left).toBeCloseTo(keypad.left, 0)
+      expect(display.right).toBeCloseTo(keypad.right, 0)
+      expect(display.bottom).toBeLessThanOrEqual(keypad.top)
+      expect(keypad.top - display.bottom).toBeLessThan(20)
+    },
+  )
+
   test('has a read-only display that is not a text field', async () => {
     await render(<Calculator />)
 
@@ -162,7 +186,7 @@ describe('layout', () => {
 })
 
 describe('button presses', () => {
-  test('starts with empty expression and result lines', async () => {
+  test('starts with empty expression and result display areas', async () => {
     await render(<Calculator />)
 
     await expectDisplay('', '')
@@ -216,7 +240,9 @@ describe('button presses', () => {
     await render(<Calculator />)
 
     await press(input)
-    await expect.poll(() => resultLine().element().textContent).toBe(result)
+    await expect
+      .poll(() => resultDisplayArea().element().textContent)
+      .toBe(result)
   })
 
   test('2 + = changes nothing and shows the toast', async () => {
@@ -286,6 +312,10 @@ describe('keyboard', () => {
 })
 
 describe('toast', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   test('the status region is in the page before any rejection', async () => {
     await render(<Calculator />)
 
@@ -307,29 +337,28 @@ describe('toast', () => {
     expect(region?.tagName).not.toBe('OUTPUT')
   })
 
-  test('hides after 2 seconds', async () => {
+  test('hides after 800 ms', async () => {
+    vi.useFakeTimers()
     await render(<Calculator />)
 
     await press('+')
-    await expect.element(toast('Invalid format used')).toBeVisible()
-    await wait(1700)
+    await advance(799)
     expect(toast('Invalid format used').query()).not.toBeNull()
-    await expect
-      .element(toast('Invalid format used'), { timeout: 1000 })
-      .not.toBeInTheDocument()
+    await advance(1)
+    expect(toast('Invalid format used').query()).toBeNull()
   })
 
-  test('a repeated rejection restarts the 2 seconds', async () => {
+  test('a repeated rejection restarts the 800 ms', async () => {
+    vi.useFakeTimers()
     await render(<Calculator />)
 
     await press('+')
-    await wait(1200)
+    await advance(500)
     await press('+')
-    await wait(1200)
+    await advance(799)
     expect(toast('Invalid format used').query()).not.toBeNull()
-    await expect
-      .element(toast('Invalid format used'), { timeout: 1500 })
-      .not.toBeInTheDocument()
+    await advance(1)
+    expect(toast('Invalid format used').query()).toBeNull()
   })
 
   test('the next key that is not rejected hides it straight away', async () => {
@@ -344,7 +373,7 @@ describe('toast', () => {
 
 describe('long expressions', () => {
   const fillUntilScrolling = () => {
-    const line = expressionLine().element()
+    const line = expressionDisplayArea().element()
     const one = button('1').element() as HTMLButtonElement
     const add = button('add').element() as HTMLButtonElement
     for (let i = 0; i < 1000 && line.scrollHeight <= line.clientHeight; i++) {
@@ -357,23 +386,25 @@ describe('long expressions', () => {
   const isScrolledToEnd = (line: Element) =>
     Math.abs(line.scrollTop + line.clientHeight - line.scrollHeight) <= 1
 
-  test('a short expression line is not focusable', async () => {
+  test('a short expression display area is not focusable', async () => {
     await render(<Calculator />)
 
     await press('1 + 2')
-    await expect.element(expressionLine()).not.toHaveAttribute('tabindex')
-    ;(expressionLine().element() as HTMLElement).focus()
-    await expect.element(expressionLine()).not.toHaveFocus()
+    await expect
+      .element(expressionDisplayArea())
+      .not.toHaveAttribute('tabindex')
+    ;(expressionDisplayArea().element() as HTMLElement).focus()
+    await expect.element(expressionDisplayArea()).not.toHaveFocus()
   })
 
-  test('wraps up to 25% of the screen height, then scrolls to the end', async () => {
+  test('wraps up to 15% of the screen height, then scrolls to the end', async () => {
     await page.viewport(375, 812)
     await render(<Calculator />)
 
     fillUntilScrolling()
-    const line = expressionLine().element()
+    const line = expressionDisplayArea().element()
     expect(line.getBoundingClientRect().height).toBeLessThanOrEqual(
-      window.innerHeight * 0.25 + 1,
+      window.innerHeight * 0.15 + 1,
     )
     await expect.poll(() => isScrolledToEnd(line)).toBe(true)
   })
@@ -383,7 +414,7 @@ describe('long expressions', () => {
     await render(<Calculator />)
 
     fillUntilScrolling()
-    const line = expressionLine().element()
+    const line = expressionDisplayArea().element()
     line.scrollTop = 0
     await press('2')
     await expect.poll(() => isScrolledToEnd(line)).toBe(true)
@@ -394,14 +425,18 @@ describe('long expressions', () => {
     await render(<Calculator />)
 
     fillUntilScrolling()
-    await expect.element(expressionLine()).toHaveAttribute('tabindex', '0')
-    ;(expressionLine().element() as HTMLElement).focus()
-    await expect.element(expressionLine()).toHaveFocus()
+    await expect
+      .element(expressionDisplayArea())
+      .toHaveAttribute('tabindex', '0')
+    ;(expressionDisplayArea().element() as HTMLElement).focus()
+    await expect.element(expressionDisplayArea()).toHaveFocus()
 
     await press('AC')
-    await expect.element(expressionLine()).not.toHaveAttribute('tabindex')
-    ;(expressionLine().element() as HTMLElement).focus()
-    await expect.element(expressionLine()).not.toHaveFocus()
+    await expect
+      .element(expressionDisplayArea())
+      .not.toHaveAttribute('tabindex')
+    ;(expressionDisplayArea().element() as HTMLElement).focus()
+    await expect.element(expressionDisplayArea()).not.toHaveFocus()
   })
 
   test('keeps the buttons at least 44px while the expression is at its maximum height', async () => {
@@ -412,5 +447,15 @@ describe('long expressions', () => {
     for (const element of page.getByRole('button').elements()) {
       expect(element.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
     }
+  })
+
+  test('does not move or resize the keypad', async () => {
+    await page.viewport(375, 812)
+    await render(<Calculator />)
+
+    const keypad = page.getByRole('group', { name: 'Keypad' }).element()
+    const before = keypad.getBoundingClientRect().toJSON()
+    fillUntilScrolling()
+    expect(keypad.getBoundingClientRect().toJSON()).toEqual(before)
   })
 })

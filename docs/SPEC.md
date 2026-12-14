@@ -13,11 +13,11 @@ A calculator that performs the four basic arithmetic operations: addition, subtr
 
 ## Display
 
-- **Expression line:** the expression being typed, using the symbols `+ − × ÷`.
-- **Result line:** the result after `=`, or `Error`. It is empty while an expression is being typed (no live preview).
-- After `=`, the expression line keeps the evaluated expression: `2 + 3` with `5` on the result line.
-- The expression has no length limit. A long expression wraps onto more lines, up to a maximum height of 25% of the screen height; beyond that the expression line scrolls, and it scrolls to the end whenever the expression changes, so the latest input is visible.
-- **Toast:** a rejected key (rules 2, 4, 5 and 11) shows a short message near the display for 2 seconds. A repeated rejection restarts the 2 seconds. The next key that isn't rejected hides it straight away. Screen readers announce it politely (`role="status"`), without interrupting.
+- **Expression display area:** the expression being typed, using the symbols `+ − × ÷`.
+- **Result display area:** the result after `=`, or `Error`. It is empty while an expression is being typed (no live preview).
+- After `=`, the expression display area keeps the evaluated expression: `2 + 3` with `5` in the result display area.
+- The expression has no length limit. The expression display area fills the display above the result display area, up to a maximum height of 15% of the screen height. A long expression wraps onto more lines; beyond that height (or the room a result wrapped onto more lines leaves it) the expression display area scrolls, and it scrolls to the end whenever the expression changes, so the latest input is visible.
+- **Toast:** a rejected key (rules 2, 4, 5 and 11) shows a short message near the display for 800 ms. A repeated rejection restarts the 800 ms. The next key that isn't rejected hides it straight away. Screen readers announce it politely (`role="status"`), without interrupting.
 
 ## Input
 
@@ -38,7 +38,8 @@ The buttons are the only input. There are no keyboard shortcuts: keyboard users 
 ## Layout and accessibility
 
 ```
-[ display: expression line / result line ]
+[ display:     expression ]
+[                  result ]
 [    ] [    ] [ CE ] [ AC ]
 [ 7  ] [ 8  ] [ 9  ] [ ÷  ]
 [ 4  ] [ 5  ] [ 6  ] [ ×  ]
@@ -47,8 +48,9 @@ The buttons are the only input. There are no keyboard shortcuts: keyboard users 
 ```
 
 - The calculator fills the full height of the screen and adapts to its width.
-- Buttons are always square. Each is the largest square that lets the whole keypad fit under the display: on wide screens the height sets the size, on narrow screens the width does (leaving empty space below the keypad). Buttons never go below 44px.
-- The display is read-only and only the buttons change it. It is not focusable, except that the expression line becomes a tab stop while it scrolls, so keyboard users can scroll it with the arrow keys.
+- The display is exactly as wide as the keypad, centred with it and directly above it. Its height is fixed: room for the expression display area at its maximum height (15% of the screen height) and one line of the result display area. So the keypad never moves or resizes while an expression is typed.
+- Buttons are always square. Each is the largest square that lets the display and the whole keypad fit the screen height: on wide screens the height sets the size, on narrow screens the width does (leaving empty space below the keypad). Buttons never go below 44px.
+- The display is read-only and only the buttons change it. It is not focusable, except that the expression display area becomes a tab stop while it scrolls, so keyboard users can scroll it with the arrow keys.
 - Every action works with the mouse alone and with the keyboard alone. The keyboard uses native button behaviour only: Tab moves between the buttons, following the grid left to right, top to bottom, and Enter or Space presses the focused one. The page adds no key handlers of its own.
 
 ## Rules
@@ -62,7 +64,7 @@ The buttons are the only input. There are no keyboard shortcuts: keyboard users 
 7. **Precision.** Addition, subtraction and multiplication are exact, so `0.1 + 0.2` shows `0.3` and `0.3 − 0.1 − 0.2` shows `0`. Only division may need rounding. Results are rounded to 12 significant digits, half away from zero (`…2.5` → `…3`, `-…2.5` → `-…3`), and trailing zeros are dropped: `1 ÷ 3` shows `0.333333333333`. In plain form, rounded-away digits show as zeros (`999998999999000000`). Zero is always shown as `0`, never `-0`.
 8. **Large and small numbers.** Results with a size of `1e+21` or more, or below `1e-6` (but not 0), use exponent form: `1e+21`, `1e-7`. `0.000001` stays plain. The form is chosen after rounding, so `999999999999999999999` shows `1e+21`. A result too large to format (above about `1.8e+308`) shows `Error`, as in rule 6. Very small results have no practical limit (`1e-600` is shown).
 9. **After a result:**
-   - typing an operator continues from the result as displayed: the expression line shows `5 +` and the result line clears (`= 5`, then `+ 2 =` gives `7`; `1 ÷ 3 =`, then `× 3 =` gives `0.999999999999`)
+   - typing an operator continues from the result as displayed: the expression display area shows `5 +` and the result display area clears (`= 5`, then `+ 2 =` gives `7`; `1 ÷ 3 =`, then `× 3 =` gives `0.999999999999`)
    - typing a digit or `.` starts a new expression
    - `=` does nothing, with no toast
 10. **Clear and delete.** `AC` clears everything. `CE` removes the last character typed and does nothing on an empty expression or after a result. An operator counts as one character. An inserted `0.` loses only its point: `0.` becomes `0`, `-0.` becomes `-0`. When `CE` removes the operator typed right after a result, the display shows that result and its expression again (`2 + 3` / `5`) and rule 9 applies to the next key.

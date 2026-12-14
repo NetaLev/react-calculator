@@ -60,5 +60,3 @@ export const REJECTION_MESSAGES: Record<Rejection, string> = {
   'invalid-format': 'Invalid format used',
   'max-digits': 'Maximum 12 digits',
 }
-
-export const TOAST_DURATION_MS = 2000

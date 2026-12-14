@@ -1,0 +1,6 @@
+.area {
+  min-block-size: 1.5em;
+  max-block-size: 15dvh;
+  overflow-y: auto;
+  font-size: clamp(1rem, 4vmin, 1.5rem);
+}

@@ -23,6 +23,6 @@ Alternatives we rejected:
 `src/input/reducer/` turns key presses into display state. `reduce(state, action)` has the `useReducer` signature.
 
 - The mode comes from `result`: `null` while typing, `'Error'`, or a result. There is no separate mode field, so the two can't disagree.
-- `expression` is the expression line as displayed (`2 + 3`, `5 ×`). `calculate` ignores spaces, so it is passed through unchanged. Continuing after a result stores the result as shown (rule 9), so `1e+21` stays one number.
+- `expression` is the text shown in the expression display area (`2 + 3`, `5 ×`). `calculate` ignores spaces, so it is passed through unchanged. Continuing after a result stores the result as shown (rule 9), so `1e+21` stays one number.
 - `resumable` holds the display (`2 + 3` / `5`) that `CE` restores when it removes the operator typed right after a result (rule 10).
 - A rejected key returns a new state object with `rejection` set (`'invalid-format'` or `'max-digits'`), so the UI can show a toast for every rejection, repeats included. Every other key clears it.
