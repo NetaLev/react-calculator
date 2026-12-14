@@ -1,8 +1,8 @@
 import { UNSIGNED_DECIMAL } from '@/engine/decimal/decimal.constants'
 import { parseDecimal } from '@/engine/decimal/decimal'
+import { OPERATOR } from './parse.constants'
 import type { Operator, Step } from './parse.types'
 
-const OPERATOR = '[+−×÷]'
 const EXPRESSION = new RegExp(
   `^-?${UNSIGNED_DECIMAL}(?:${OPERATOR}${UNSIGNED_DECIMAL})*$`,
 )
