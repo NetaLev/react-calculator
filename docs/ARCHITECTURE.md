@@ -2,7 +2,7 @@
 
 ## Arithmetic engine
 
-`src/calculator/` computes results as exact decimals on `BigInt`: each number is a coefficient × 10^exponent. Results are rounded to 12 significant digits and formatted with `Intl.NumberFormat`. Addition, subtraction and multiplication are exact. Division keeps 30 significant digits before the final rounding. The tokenizer (one strict regex) and evaluator (an iterative two-pass precedence loop) are hand-written, so they accept exactly the grammar in `SPEC.md`.
+`src/engine/` computes results as exact decimals on `BigInt`: each number is a coefficient × 10^exponent. Results are rounded to 12 significant digits and formatted with `Intl.NumberFormat`. Addition, subtraction and multiplication are exact. Division keeps 30 significant digits before the final rounding. The parser and the evaluator are hand-written, so they accept exactly the grammar in `SPEC.md`. The parser checks the whole expression with one strict regex and returns `{ operator, operand }` steps. The evaluator makes one iterative pass with a running sum: `×`/`÷` fold into the current term, and `+`/`−` add it to the sum.
 
 Alternatives we rejected:
 

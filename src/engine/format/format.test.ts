@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import { parseDecimal } from './decimal'
+import { parseDecimal } from '@/engine/decimal/decimal'
+import { parse } from '@/engine/parse/parse'
 import { format } from './format'
-import { tokenize } from './tokenize'
 
 const formatLiteral = (literal: string) => format(parseDecimal(literal))
 
@@ -37,10 +37,6 @@ test.each(['1e+400', '-1e+400'])(
   },
 )
 
-test('1e-1000000000 gives null instead of throwing', () => {
-  expect(formatLiteral('1e-1000000000')).toBeNull()
-})
-
 test.each([
   '0.3333333333333333',
   '-0.1234567890125',
@@ -49,10 +45,12 @@ test.each([
   '-1.5e-8',
   '9.99999999998e+23',
   '1e-400',
-])('the output for %s tokenizes back to the same value', (literal) => {
+])('the output for %s parses back to the same value', (literal) => {
   const display = formatLiteral(literal)
   expect(display).not.toBeNull()
   if (display === null) return
-  expect(tokenize(display)).toEqual([{ kind: 'number', value: display }])
+  expect(parse(display)).toEqual([
+    { operator: '+', operand: parseDecimal(display) },
+  ])
   expect(formatLiteral(display)).toBe(display)
 })

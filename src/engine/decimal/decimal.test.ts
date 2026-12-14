@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { DIVISION_DIGITS } from './calculator.constants'
-import type { Decimal } from './calculator.types'
+import { DIVISION_DIGITS } from './decimal.constants'
+import type { Decimal } from './decimal.types'
 import {
   add,
   divide,
@@ -35,6 +35,13 @@ describe('toNumericString', () => {
 })
 
 describe('parseDecimal', () => {
+  test.each(['', '-', '.5', '1.2.3', '1e', 'abc'])(
+    'throws on the malformed literal %j',
+    (literal) => {
+      expect(() => d(literal)).toThrow()
+    },
+  )
+
   test.each([
     ['1e+21', '1000000000000000000000'],
     ['1.5e-8', '0.000000015'],
@@ -66,6 +73,10 @@ describe('exact arithmetic', () => {
     expectValue(multiply(d('-2'), d('3')), '-6')
   })
 
+  test('a subtraction that crosses zero: 2 − 5 = -3', () => {
+    expectValue(subtract(d('2'), d('5')), '-3')
+  })
+
   test('different exponents line up: 1.5 + 0.25 = 1.75', () => {
     expectValue(add(d('1.5'), d('0.25')), '1.75')
   })
@@ -78,6 +89,15 @@ describe('divide', () => {
 
   test('carries DIVISION_DIGITS significant digits when it does not: 1 ÷ 3', () => {
     expectValue(divide(d('1'), d('3')), `0.${'3'.repeat(DIVISION_DIGITS)}`)
+  })
+
+  test('keeps the sign and DIVISION_DIGITS digits for a negative operand: -2 ÷ 3', () => {
+    expectValue(divide(d('-2'), d('3')), `-0.${'6'.repeat(DIVISION_DIGITS)}`)
+  })
+
+  test('is exact when the dividend has more than DIVISION_DIGITS digits', () => {
+    const digits = DIVISION_DIGITS + 10
+    expectValue(divide(d('2'.repeat(digits)), d('2')), '1'.repeat(digits))
   })
 
   test('returns null for a zero divisor', () => {

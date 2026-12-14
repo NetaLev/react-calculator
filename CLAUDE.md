@@ -43,7 +43,7 @@ Before finishing a task, run: `pnpm lint && pnpm test:run && pnpm build`
 
 ## Architecture
 
-- Calculator logic (tokenize, parse, evaluate, format) lives in `src/calculator/` as pure TypeScript with no React imports, so it can be unit-tested directly.
+- Calculator logic is pure TypeScript with no React imports, so it can be unit-tested directly. The arithmetic engine (`parse`, `evaluate`, `decimal`, `format`, and `calculate` as the entry point) lives in `src/engine/`. Input rules (such as `digits`) live in `src/input/`. Each module has its own folder: see `docs/CODE_STYLE.md`.
 - Components only render state and forward button or keyboard input to that logic.
 - Never use `eval`, `new Function` or similar to evaluate expressions. Parse them explicitly.
 - Why the engine uses exact `BigInt` decimals and `Intl` instead of `eval`, `Math` or a library: see `docs/ARCHITECTURE.md`.
