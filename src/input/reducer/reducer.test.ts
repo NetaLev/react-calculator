@@ -22,7 +22,6 @@ const toAction = (key: string): CalculatorAction => {
   throw new Error(`Unknown key: ${key}`)
 }
 
-// 'CE' and 'AC' are words; every other token is split into single keys.
 const toActions = (keys: string) =>
   keys
     .split(/\s+/)

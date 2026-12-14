@@ -16,3 +16,5 @@ export type CalculatorAction =
   | { type: 'equals' }
   | { type: 'delete' }
   | { type: 'clear' }
+
+export type EditAction = Exclude<CalculatorAction, { type: 'clear' }>

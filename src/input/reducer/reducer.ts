@@ -6,10 +6,9 @@ import { ERROR_DISPLAY, INITIAL_STATE } from './reducer.constants'
 import type {
   CalculatorAction,
   CalculatorState,
+  EditAction,
   Rejection,
 } from './reducer.types'
-
-type EditAction = Exclude<CalculatorAction, { type: 'clear' }>
 
 const ENDS_WITH_OPERATOR = new RegExp(`${OPERATOR}$`)
 
