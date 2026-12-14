@@ -1,4 +1,5 @@
 import { calculate } from '@/engine/calculate/calculate'
+import { OPERATOR } from '@/engine/parse/parse.constants'
 import type { Operator } from '@/engine/parse/parse.types'
 import { canAppendDigit } from '@/input/digits/digits'
 import { ERROR_DISPLAY, INITIAL_STATE } from './reducer.constants'
@@ -8,7 +9,9 @@ import type {
   Rejection,
 } from './reducer.types'
 
-const ENDS_WITH_OPERATOR = /[+−×÷]$/
+type EditAction = Exclude<CalculatorAction, { type: 'clear' }>
+
+const ENDS_WITH_OPERATOR = new RegExp(`${OPERATOR}$`)
 
 const currentNumber = (expression: string) =>
   expression.slice(expression.lastIndexOf(' ') + 1)
@@ -16,9 +19,10 @@ const currentNumber = (expression: string) =>
 const isNumberStart = (expression: string) =>
   expression === '' || expression === '-' || ENDS_WITH_OPERATOR.test(expression)
 
-const typed = (expression: string): CalculatorState => ({
-  ...INITIAL_STATE,
+const withExpression = (state: CalculatorState, expression: string) => ({
+  ...state,
   expression,
+  rejection: null,
 })
 
 const reject = (state: CalculatorState, rejection: Rejection) => ({
@@ -32,22 +36,14 @@ const unchanged = (state: CalculatorState) =>
 const appendNumberPart = (state: CalculatorState, part: string) => {
   const { expression } = state
   const separator = ENDS_WITH_OPERATOR.test(expression) ? ' ' : ''
-  return {
-    ...state,
-    expression: expression + separator + part,
-    rejection: null,
-  }
+  return withExpression(state, expression + separator + part)
 }
 
 const typeDigit = (state: CalculatorState, digit: string) => {
   const current = currentNumber(state.expression)
   if (!canAppendDigit(current)) return reject(state, 'max-digits')
   if (current === '0' || current === '-0') {
-    return {
-      ...state,
-      expression: state.expression.slice(0, -1) + digit,
-      rejection: null,
-    }
+    return withExpression(state, state.expression.slice(0, -1) + digit)
   }
   return appendNumberPart(state, digit)
 }
@@ -62,17 +58,17 @@ const typeDecimal = (state: CalculatorState) => {
 
 const typeOperator = (state: CalculatorState, operator: Operator) => {
   const { expression } = state
-  if (expression === '' && operator === '−') return typed('-')
+  if (expression === '' && operator === '−') return withExpression(state, '-')
   if (expression === '' || expression === '-') {
     return reject(state, 'invalid-format')
   }
   const base = ENDS_WITH_OPERATOR.test(expression)
     ? expression.slice(0, -2)
     : expression
-  return { ...state, expression: `${base} ${operator}`, rejection: null }
+  return withExpression(state, `${base} ${operator}`)
 }
 
-const evaluate = (state: CalculatorState): CalculatorState => {
+const equals = (state: CalculatorState): CalculatorState => {
   const outcome = calculate(state.expression)
   if (outcome.kind === 'incomplete') return reject(state, 'invalid-format')
   return {
@@ -88,13 +84,10 @@ const deleteLast = (state: CalculatorState): CalculatorState => {
   if (state.resumable?.result === expression) {
     return { ...INITIAL_STATE, ...state.resumable }
   }
-  return { ...state, expression, rejection: null }
+  return withExpression(state, expression)
 }
 
-const edit = (
-  state: CalculatorState,
-  action: CalculatorAction,
-): CalculatorState => {
+const edit = (state: CalculatorState, action: EditAction): CalculatorState => {
   switch (action.type) {
     case 'digit':
       return typeDigit(state, action.digit)
@@ -103,50 +96,37 @@ const edit = (
     case 'operator':
       return typeOperator(state, action.operator)
     case 'equals':
-      return evaluate(state)
+      return equals(state)
     case 'delete':
       return deleteLast(state)
-    case 'clear':
-      return INITIAL_STATE
   }
 }
 
 const afterResult = (
   state: CalculatorState,
   result: string,
-  action: CalculatorAction,
+  action: EditAction,
 ): CalculatorState => {
-  switch (action.type) {
-    case 'operator':
+  if (action.type === 'delete') return unchanged(state)
+  if (result !== ERROR_DISPLAY) {
+    if (action.type === 'equals') return unchanged(state)
+    if (action.type === 'operator') {
       return {
         ...INITIAL_STATE,
         expression: `${result} ${action.operator}`,
         resumable: { expression: state.expression, result },
       }
-    case 'equals':
-    case 'delete':
-      return unchanged(state)
-    default:
-      return edit(INITIAL_STATE, action)
+    }
   }
-}
-
-const afterError = (
-  state: CalculatorState,
-  action: CalculatorAction,
-): CalculatorState => {
   const next = edit(INITIAL_STATE, action)
-  if (action.type === 'clear') return next
-  if (next === INITIAL_STATE) return unchanged(state)
-  if (next.rejection !== null) return reject(state, next.rejection)
-  return next
+  return next.rejection === null ? next : reject(state, next.rejection)
 }
 
 export const reduce = (
   state: CalculatorState,
   action: CalculatorAction,
 ): CalculatorState => {
+  if (action.type === 'clear') return INITIAL_STATE
   if (state.result === null) return edit(state, action)
-  if (state.result === ERROR_DISPLAY) return afterError(state, action)
   return afterResult(state, state.result, action)
 }
